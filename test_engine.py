@@ -32,6 +32,42 @@ class EngineTests(unittest.TestCase):
                                       second.loc[second.date <= cutoff, columns])
         self.assertTrue((first.training_end < first.date).all())
 
+    def test_chronological_research_freezes_selection_and_forecasts(self):
+        baseline = self.report["research"]
+        changed_prices = self.prices.copy()
+        # First holdout loss is the return ending at price index 80.
+        changed_prices.iloc[80:, 0] *= 4
+        changed = analyse(changed_prices, self.weights, window=40, confidence=.95)["research"]
+        self.assertEqual(baseline["validation"], changed["validation"])
+        self.assertEqual(baseline["selected"], changed["selected"])
+        self.assertEqual(baseline["selected"]["model"],
+                         min(baseline["validation"], key=lambda row: row["mean_quantile_loss"])["model"])
+
+        periods = baseline["periods"]
+        self.assertEqual([period["observations"] for period in periods], [59, 20, 20])
+        self.assertEqual(periods[0]["start"], self.prices.index[1].date().isoformat())
+        self.assertEqual(periods[1]["end"], self.prices.index[79].date().isoformat())
+        original_rows = pd.DataFrame(baseline["holdout"]["forecasts"])
+        changed_rows = pd.DataFrame(changed["holdout"]["forecasts"])
+        self.assertEqual(original_rows.date.iloc[0], periods[2]["start"])
+        self.assertEqual(original_rows.date.iloc[-1], periods[2]["end"])
+        self.assertEqual(set(original_rows.model), {baseline["selected"]["model"]})
+        self.assertTrue((original_rows.training_end < original_rows.date).all())
+        columns = ["date", "model", "training_end", "var", "es"]
+        pd.testing.assert_series_equal(original_rows.loc[0, columns], changed_rows.loc[0, columns])
+        self.assertNotEqual(original_rows.actual_loss.iloc[0], changed_rows.actual_loss.iloc[0])
+        self.assertEqual(original_rows.training_end.iloc[1], original_rows.date.iloc[0])
+        self.assertNotEqual(original_rows.es.iloc[1], changed_rows.es.iloc[1])
+        self.assertTrue(any("Final holdout" in warning and "expected breaches" in warning
+                            for warning in baseline["warnings"]))
+
+    def test_late_warmup_leaves_selection_unavailable(self):
+        result = analyse(self.prices, self.weights, window=80)["research"]
+        self.assertEqual(result["validation"], [])
+        self.assertIsNone(result["selected"])
+        self.assertIsNone(result["holdout"])
+        self.assertTrue(any("No validation dates" in warning for warning in result["warnings"]))
+
     def test_first_backtest_forecast_by_hand(self):
         dates = pd.bdate_range("2025-01-01", periods=23)
         losses = pd.Series(np.arange(23) / 1000, index=dates)

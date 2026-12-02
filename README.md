@@ -6,7 +6,8 @@ supports historical, Gaussian and EWMA Gaussian models, stress scenarios, risk
 contributions and configurable limit checks.
 
 **Start with [START_HERE.md](START_HERE.md).** A portable example report is included
-at `example_output/risk_report.html`. All bundled price observations are synthetic.
+at `example_output/risk_report.html` and shows the chronological workflow. All
+bundled price observations are simulated.
 
 ## Scope
 
@@ -15,7 +16,12 @@ at `example_output/risk_report.html`. All bundled price observations are synthet
 - Normal-distribution and finite-window EWMA normal-distribution alternatives.
 - Rolling forecasts whose training data ends before each target observation.
 - Exact binomial coverage, Kupiec coverage and first-order independence diagnostics.
-- Quantile forecast loss measured over the same evaluation dates for every model.
+- Chronological 60% development, 20% validation and 20% final holdout split.
+- Validation selects Historical, Gaussian or EWMA Gaussian by lowest mean VaR
+  quantile loss over identical dates. Coverage and clustering are reported
+  alongside the scores.
+- The final holdout evaluates the selected model with frozen settings and a
+  rolling lookback that may include already observed holdout losses.
 - Historical ES and annualised volatility contributions that reconcile to portfolio risk.
 - Hypothetical asset shocks and a separately labelled fixed-unit five-observation replay.
 - Editable, illustrative VaR, ES, stress, gross exposure and position limits.
@@ -35,7 +41,8 @@ Python 3.10 or newer. Windows users can double-click `start_windows.bat`.
 python -m pip install -r requirements.txt
 python app.py
 python run_analysis.py --output reports
-python -m unittest discover -s tests -v
+python -m unittest discover -v
+node test_dashboard.cjs  # optional JavaScript dashboard checks
 ```
 
 First installation requires package downloads. Analyses and the dashboard then
@@ -45,12 +52,25 @@ multi-user service and should not be exposed publicly.
 Custom inputs:
 
 ```sh
-python run_analysis.py --prices data/demo_prices.csv --portfolio data/demo_portfolio.csv --scenarios data/demo_scenarios.csv --nav 1000000 --currency GBP --confidence 0.99 --window 252 --output reports
+python run_analysis.py --prices demo_prices.csv --portfolio demo_portfolio.csv --scenarios demo_scenarios.csv --nav 1000000 --currency GBP --confidence 0.99 --window 252 --output reports
 ```
 
-That command still uses fictional data. For actual research, supply documented,
+That command uploads simulated CSVs through the custom-input route. Use
+`python run_analysis.py --output reports` for the built-in example with its
+**SIMULATED DATA** label. For actual research, supply documented,
 licensed, adjusted market data with a consistent currency and trading calendar.
 The project does not download or redistribute actual market prices.
+
+## Reading the research results
+
+The dashboard and JSON report include period dates, validation scores, frozen
+settings and final holdout results. When the lookback is longer than the
+available history at the start of validation, scoring starts at the first date
+with a full lookback. Without any scored validation dates, selection and
+holdout results are unavailable. Warnings flag periods with fewer than 250
+scored dates or fewer than 20 expected breaches. Fix the research settings before
+inspecting the holdout. Rerunning with settings chosen after viewing the holdout
+compromises its independence.
 
 ## Project map
 
@@ -64,8 +84,8 @@ The project does not download or redistribute actual market prices.
 | `risk_platform/dashboard.html` | Dashboard display and browser controls |
 | `app.py` | Local Python web server |
 | `run_analysis.py` | Command-line report generation |
-| `tests/` | Numerical, data, API and export checks |
-| `docs/` | Methodology, learning path and verification record |
+| `test_*.py`, `test_dashboard.cjs` | Numerical, data, API, export and dashboard checks |
+| `METHODOLOGY.md`, `LEARNING_PATH.md`, `VERIFICATION.md` | Research conventions, learning path and verification record |
 
 The implementation uses NumPy, pandas, SciPy and Python's standard library.
 It has no broker connection, AI runtime requirement, external chart scripts or

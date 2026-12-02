@@ -83,7 +83,7 @@ Open **Portfolio and model settings** and upload both files:
 - Optional `scenarios.csv`: exactly `scenario,asset,shock`. Include every asset
   once for each scenario, using `0` for unchanged assets. `-0.20` is a 20% fall.
 
-Use `data/demo_prices.csv`, `data/demo_portfolio.csv` and `data/demo_scenarios.csv`
+Use `demo_prices.csv`, `demo_portfolio.csv` and `demo_scenarios.csv`
 as format examples. Uploading these example files still means you are using
 synthetic data, even though the dashboard labels them "uploaded data".
 
@@ -103,12 +103,31 @@ Generate all report files from the command line:
 
 ```powershell
 .\.venv\Scripts\python.exe run_analysis.py
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -v
 ```
 
 The first command creates `reports/` with an HTML review, JSON results and CSVs.
 The second runs the numerical and data-validation tests. On macOS/Linux, replace
 `.\.venv\Scripts\python.exe` with `.venv/bin/python`.
 
-See `docs/LEARNING_PATH.md` to understand the code, and `docs/METHODOLOGY.md` for
+See `LEARNING_PATH.md` to understand the code, and `METHODOLOGY.md` for
 the model definitions, assumptions and statistical limitations.
+
+## 6. Inspect the chronological research section
+
+The dashboard now splits dated losses into 60% development, 20% validation and
+20% final holdout observations. Validation selects one of the three risk models
+using mean VaR quantile loss. The selected model's name and settings are fixed
+before its final holdout is evaluated. Each forecast uses only observations
+available before its date, including earlier holdout observations once available.
+
+The default simulated example selects EWMA Gaussian and records five breaches
+over 300 holdout observations, versus three nominally expected. The small expected
+breach count limits statistical conclusions. These are fictional results.
+
+The model selector at the top controls the full-history displays. The model
+chosen by validation remains separately identified in Chronological research.
+Fix the settings before studying the final holdout; choosing settings after
+looking at it compromises that period as an independent assessment.
+
+For updating your existing GitHub repository, see `GITHUB_UPLOAD.md`.

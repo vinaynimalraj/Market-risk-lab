@@ -1,13 +1,12 @@
 /* Optional Node.js smoke checks for generated dashboard logic.
    This uses a small DOM stub, not a real browser or a layout test.
-   Run: node tests/test_dashboard.cjs
-   Optional live API check: node tests/test_dashboard.cjs http://127.0.0.1:8765
+   Run: node test_dashboard.cjs
+   Optional live API check: node test_dashboard.cjs http://127.0.0.1:8765
 */
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..');
 
 function harness(html,override,baseUrl){
  const dataMatch=html.match(/<script id="report-data" type="application\/json">([\s\S]*?)<\/script>/);
@@ -27,11 +26,18 @@ function harness(html,override,baseUrl){
 }
 
 (async()=>{
- const html=fs.readFileSync(path.join(root,'example_output/risk_report.html'),'utf8');
+ const html=fs.readFileSync(path.join(__dirname,'example_output','risk_report.html'),'utf8');
  const h=harness(html);
  assert(h.element('kpis').innerHTML.includes('Historical'));
  assert(h.element('losschart').innerHTML.includes('<svg'));
  assert(h.element('configure').removed);
+ assert.equal(h.element('sourcebadge').textContent,'SIMULATED DATA');
+ assert(h.element('researchperiods').innerHTML.includes('Development'));
+ assert(h.element('researchvalidation').innerHTML.includes('EWMA Gaussian'));
+ assert(h.element('researchselected').textContent.includes(h.report.research.selected.model));
+ assert(h.element('researchholdout').innerHTML.includes(h.report.research.selected.model));
+ assert(h.element('researchwarnings').innerHTML.includes('expected breaches'));
+ console.log('PASS: chronological research renders validation, selection and holdout');
  console.log('PASS: portable report renders model metrics and chart with no live form');
  h.element('model').value='EWMA Gaussian';h.element('model').change();
  assert(h.element('kpis').innerHTML.includes('EWMA Gaussian'));

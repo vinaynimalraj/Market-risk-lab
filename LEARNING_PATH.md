@@ -16,7 +16,7 @@ The `@` operation takes weighted sums for every row of returns.
 ## Step 2: Understand historical VaR and ES
 
 Read `historical` and `tail_weights` in `risk_platform/models.py`.
-Work through the ten-loss example in `docs/METHODOLOGY.md`.
+Work through the ten-loss example in `METHODOLOGY.md`.
 Then read `test_empirical_var_and_fractional_es_by_hand` in the tests.
 
 Explain why VaR is a threshold rather than the maximum possible loss, and why
@@ -38,9 +38,10 @@ mean/sample volatility and zero mean/recently weighted squared losses.
 Try confidence levels 95% and 99% and two lookbacks. Export both reviews before
 reloading. Explain why the preferred model may depend on the evaluation period.
 
-Do not choose the most favourable settings after seeing results and describe
-that comparison as an independent out-of-sample validation. A separate final
-holdout period would be needed to assess a tuned selection honestly.
+Use the Chronological research section to see which model was selected during
+validation, then read its separate final holdout results. The 60/20/20 split is
+now implemented. Do not choose the most favourable settings after seeing the
+holdout and describe those results as an independent assessment.
 
 ## Step 5: Build risk judgement
 
@@ -52,8 +53,9 @@ proposed next investigation. A model's non-rejection alone is insufficient.
 
 These extend the project after you understand the baseline:
 
-1. "Add a chronological development/validation/final-holdout split. Freeze model
-   settings before the final holdout and test that tuning never uses it."
+1. "Add reproducible imports of documented daily adjusted historical prices in
+   one base currency. Record provenance, retrieval date and data quality checks,
+   then evaluate the existing frozen-selection workflow on those inputs."
 2. "Add a seeded Monte Carlo study that measures how often the coverage tests
    reject under correctly calibrated independent losses. Report Monte Carlo
    uncertainty and compare rare-breach sample sizes."

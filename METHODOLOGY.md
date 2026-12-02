@@ -61,7 +61,29 @@ This is a finite-window normalised EWMA estimator, not an infinite-history
 recursion or a fitted GARCH model. It reacts to recent squared losses but retains
 the normal-tail assumption.
 
-## Rolling forecasts and validation
+## Chronological research workflow
+
+The split is applied to the N dated portfolio losses after converting prices
+to returns. The first price establishes the baseline for the first return.
+Development ends after floor(0.6 N) losses, validation ends after floor(0.8 N)
+losses, and the final holdout contains the remainder. Development supplies the
+initial lookback history.
+
+Confidence, lookback length and EWMA decay are supplied before a run. Each
+candidate is scored on the same validation dates with a full prior lookback.
+The model with the smallest mean VaR quantile loss wins. Exact ties follow
+the order Historical, Gaussian, EWMA Gaussian. Coverage and breach clustering
+are diagnostic statistics and do not enter the selection rule. If no validation
+date has a full lookback, selection and final holdout evaluation are unavailable.
+
+The selection and its settings are frozen before scoring the final holdout.
+Rolling estimates on each holdout date use the full prior lookback, which can
+include earlier holdout losses as they become available. Repeatedly consulting
+holdout results while choosing settings compromises the holdout as an independent
+assessment. The full-history rolling comparison remains descriptive and plays
+no role in selecting the model. The bundled example uses simulated prices.
+
+## Rolling forecasts and diagnostics
 
 For target t, training uses observations t-window,...,t-1. Neither realised
 loss L[t] nor later observations enter that forecast. The latest current-risk
@@ -92,8 +114,10 @@ rate exactly. These backtests are research diagnostics, not automatic model cert
 
 Coverage and independence are reported separately; there is no combined
 conditional-coverage claim. Repeated or overlapping training windows and a
-limited number of breaches restrict inference. No multiple-testing adjustment
-or formal selection procedure is implemented. "Not rejected" is not "passed".
+limited number of breaches restrict inference. The dashboard flags either
+evaluation period when it has fewer than 250 scored observations or fewer than
+20 expected breaches. These thresholds are descriptive warnings. P-values
+receive no multiple-testing adjustment. "Not rejected" is not "passed".
 ES forecasts are displayed but ES is **not statistically backtested** in v0.1.
 
 ## Attribution
