@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+/reports/
+/.real-data-cache/
+/real_data_output/
