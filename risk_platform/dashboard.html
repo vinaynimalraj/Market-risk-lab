@@ -70,10 +70,10 @@ function renderResearch(){
 }
 function render(){
  renderResearch();
- const m=report.metadata,name=el('model').value,current=report.current_models.find(x=>x.model===name),stats=report.validation.find(x=>x.model===name),synthetic=m.source.includes('SIMULATED');
- el('sourcebadge').textContent=synthetic?'SIMULATED DATA':'UPLOADED DATA';el('sourcebadge').className='badge '+(synthetic?'warn':'');
+ const m=report.metadata,name=el('model').value,current=report.current_models.find(x=>x.model===name),stats=report.validation.find(x=>x.model===name),synthetic=m.source.includes('SIMULATED'),provenance=m.price_provenance;
+ el('sourcebadge').textContent=synthetic?'SIMULATED DATA':provenance?'REAL MARKET DATA':'UPLOADED DATA';el('sourcebadge').className='badge '+(synthetic?'warn':'');
  el('subtitle').textContent=money(m.nav)+' NAV · '+(m.confidence*100).toFixed(1)+'% confidence · '+m.window+'-observation lookback · As of '+m.as_of;
- el('datawarning').textContent=synthetic?'Fictional example portfolio and simulated prices. These figures are for learning and do not describe actual markets.':'Uploaded portfolio: data provenance is not verified. Prices must already be adjusted and expressed in '+m.currency+'.';
+ el('datawarning').textContent=synthetic?'Fictional example portfolio and simulated prices. These figures are for learning and do not describe actual markets.':provenance?'Daily adjusted closes from '+provenance.source+' · '+m.data_start+' to '+m.as_of+' · Downloaded '+provenance.downloaded_at_utc:'Uploaded portfolio: data provenance is not verified. Prices must already be adjusted and expressed in '+m.currency+'.';
  const rejected=report.validation.filter(x=>x.exact_coverage_p<.05).length,breached=report.limit_checks.filter(x=>x.status==='BREACH').length;
  el('reviewstatus').textContent=(rejected||breached)?'Review: '+rejected+' full-history coverage rejection(s) · '+breached+' limit breach(es)':'No coverage rejection or limit breach detected';el('reviewstatus').className='badge '+((rejected||breached)?'bad':'');
  const worst=Math.max(...report.scenarios.map(x=>x.loss));

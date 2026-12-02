@@ -61,3 +61,36 @@ Node.js 24.22.3.
 
 Real-browser layout, the HTML-save interaction in a real browser and the Windows
 launcher remain unverified here. This recovery did not push changes to GitHub.
+
+## Real-data implementation review — 2 December 2026
+
+The six changed/new files supplied against remote `6097d4b` were reconstructed
+from `Pasted markdown(1).md` and initially matched all expected file hashes.
+A small follow-up fix makes the importer reject `None` and non-DataFrame provider
+responses with a clear error. One corresponding regression test was added.
+
+Independent checks used Python 3.12.16, NumPy 2.3.5, pandas 2.2.3, SciPy 1.17.0,
+yfinance 1.8.0 and exchange-calendars 4.13.4.
+
+- Original supplied implementation: all 47 Python tests passed, with the optional
+  real-data dependencies installed and no skipped calendar check.
+- After the invalid-response fix: all 48 Python tests passed.
+- A fresh Yahoo Finance download produced 4,024 complete price rows matching
+  all expected XNYS sessions, including the January 2025 exceptional closure.
+- The fresh study independently reproduced EWMA Gaussian selection, 14 breaches
+  over 805 holdout observations and exact coverage p = 0.0478438452.
+- The new CSV snapshot hash is
+  `b7784978ecb308d8b26772d37c16f47bcfb2034ce09cbd62e82dfbe44479aeeb`.
+  It differs from the earlier supplied run's hash; slightly different forecast
+  scores are recorded in `REAL_DATA_STUDY.md`. The original CSV was not supplied,
+  so the cause of the byte differences is not established.
+- Seven dashboard/API logic smoke checks passed against a temporary local server.
+- Additional real-report logic checks confirmed the REAL MARKET DATA badge,
+  provenance, USD units, selected model and holdout rejection. Switching the
+  descriptive display model left the research-selected model unchanged.
+- Regenerated simulated and real-data HTML payloads matched their JSON exactly;
+  each set's seven exported CSV collections matched the JSON row counts.
+
+These numerical/API checks do not certify financial model adequacy. Full browser
+layout and the Windows launcher remain unverified. Market-price caches and
+real-data generated reports are excluded from the GitHub source package.

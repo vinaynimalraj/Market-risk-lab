@@ -131,3 +131,32 @@ Fix the settings before studying the final holdout; choosing settings after
 looking at it compromises that period as an independent assessment.
 
 For updating your existing GitHub repository, see `GITHUB_UPLOAD.md`.
+
+## 7. Run the real-data study
+
+The normal `start_windows.bat` dashboard still opens the simulated example.
+The real-data research runner is a separate command. It downloads daily adjusted
+USD prices for the fixed SPY 60%, TLT 30%, GLD 10% portfolio from 2010 through 2025.
+
+Open PowerShell in this project folder. With Python 3.12 installed, run:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-real-data.txt
+.\.venv\Scripts\python.exe run_real_data.py
+Start-Process .\real_data_output\risk_report.html
+```
+
+If you already created `.venv` using Python 3.12, start with the install command.
+The first download requires internet access. Subsequent runs verify and reuse
+the local snapshot unless you explicitly request `--refresh`.
+
+The generated report shows REAL MARKET DATA and USD. `REAL_DATA_STUDY.md` explains
+the findings: the selected EWMA Gaussian model had 14 breaches over 805 holdout
+observations in the independently checked run. Nominal coverage was narrowly
+rejected by the exact binomial test at 5%; this is a research finding to examine.
+
+Keep `.real-data-cache` and `real_data_output` off GitHub. The separate personal
+snapshot archive preserves the prices, provenance and complete reports. If you
+restore that archive for an exact rerun, put its `.real-data-cache` and
+`real_data_output` folders beside `run_real_data.py` in your local project only.

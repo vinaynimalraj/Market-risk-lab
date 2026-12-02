@@ -1,60 +1,51 @@
-# Upload this update to your existing GitHub repository
+# Upload the real-data update
 
-This package contains the chronological research changes supplied from Codex
-commit `d22864d`, regenerated example reports, and corrected local instructions.
-The application code was reconstructed from your supplied patch. The ZIP does
-not preserve the original commit history; a manual upload creates a new commit.
+The previous chronological-workflow upload and cleanup are complete. This update
+adds the real-data runner, optional requirements, importer tests, data labels
+and a written study. There are no additional obsolete files to remove.
 
-## Upload the project
+## What to upload
 
-1. Download `Market_Risk_Lab_Updated.zip` and extract it.
+1. Download `Market_Risk_Lab_Real_Data.zip` and extract it.
 2. Open the inner `Market_Risk_Lab` folder.
-3. In your existing GitHub repository, open its file upload page.
-4. Drag the contents of that inner folder into the upload area, including the
-   complete `risk_platform` and `example_output` folders and the files beside
-   them. Keep the folders intact. Do not select files from inside each folder
-   and upload them all at the root.
-5. Before committing, check that upload paths include:
-   - `risk_platform/backtesting.py`
-   - `risk_platform/dashboard.html`
-   - `example_output/risk_report.html`
-6. Commit with: `Add chronological model selection and final holdout evaluation`.
+3. Open your existing repository's file upload page.
+4. Drag all contents of that folder into the upload area. Include the complete
+   `risk_platform` and `example_output` folders, keeping both intact.
+5. Confirm paths include `risk_platform/dashboard.html` and
+   `example_output/risk_report.html`.
+6. Commit with: `Add reproducible real-data risk study and importer checks`.
 
-In this recovered package, tests, example input CSVs and documentation are at
-the root, matching the supplied Codex changes and the README. The two folders
-above must remain folders.
+This is a complete source package: unchanged files can be uploaded with changed
+ones. Do not upload the ZIP itself as the project's only source file.
 
-## Remove superseded root copies after verifying the new folders
+New root files include `run_real_data.py`, `requirements-real-data.txt`,
+`test_real_data.py`, `REAL_DATA_STUDY.md` and the tracked `.gitignore`.
+The README, setup/verification notes and dashboard have also been updated.
 
-If your earlier upload placed the following files directly at the repository
-root, remove those root copies after confirming their replacements exist.
-Remove only the root copies; keep the files inside the new folders.
+## Check .gitignore
 
-| Old root file | Replacement |
-| --- | --- |
-| `__init__.py` | `risk_platform/__init__.py` |
-| `backtesting.py` | `risk_platform/backtesting.py` |
-| `dashboard.html` | `risk_platform/dashboard.html` |
-| `data.py` | `risk_platform/data.py` |
-| `engine.py` | `risk_platform/engine.py` |
-| `models.py` | `risk_platform/models.py` |
-| `reporting.py` | `risk_platform/reporting.py` |
-| `backtest.csv` | `example_output/backtest.csv` |
-| `contributions.csv` | `example_output/contributions.csv` |
-| `current_models.csv` | `example_output/current_models.csv` |
-| `limit_checks.csv` | `example_output/limit_checks.csv` |
-| `risk_report.html` | `example_output/risk_report.html` |
-| `risk_report.json` | `example_output/risk_report.json` |
-| `scenario_detail.csv` | `example_output/scenario_detail.csv` |
-| `scenarios.csv` | `example_output/scenarios.csv` |
-| `validation.csv` | `example_output/validation.csv` |
+Confirm `.gitignore` exists on GitHub after upload. If your browser omits this
+file, create a root file named exactly `.gitignore` with this content:
 
-Keep root launchers such as `app.py`, `run_analysis.py` and `start_windows.bat`,
-the requirements files, and root tests, documentation and demo input CSVs.
-Do not upload `.venv`, caches, credentials or private portfolio data.
+```
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+/reports/
+/.real-data-cache/
+/real_data_output/
+```
 
-## Run the updated version
+## Local study files
 
-Double-click `start_windows.bat` with Python 3.10 or newer installed. You can
-also open `example_output/risk_report.html` without installing Python to
-explore the saved simulated example. See `START_HERE.md` for detailed setup.
+The separate `Real_Data_Personal_Snapshot.zip` is for personal reproducibility.
+It contains the downloaded price snapshot, its provenance and the real-data
+reports. Keep it off GitHub. GitHub browser uploads do not automatically honour
+`.gitignore`, so do not manually upload cached prices or real-data report files.
+These files are excluded from the source ZIP provided for this upload.
+
+See `START_HERE.md` or the README to run the study locally with Python 3.12.
+The normal app launcher opens the simulated example; `run_real_data.py` runs the
+fixed real-data research study. Public `REAL_DATA_STUDY.md` contains the numerical
+research summary and snapshot identifiers, with the limitations explained.
