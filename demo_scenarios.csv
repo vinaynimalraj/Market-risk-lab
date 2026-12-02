@@ -1,0 +1,17 @@
+scenario,asset,shock
+All assets fall 10%,EQUITY_US,-0.1
+All assets fall 10%,EQUITY_UK,-0.1
+All assets fall 10%,BONDS,-0.1
+All assets fall 10%,GOLD,-0.1
+All assets rise 10%,EQUITY_US,0.1
+All assets rise 10%,EQUITY_UK,0.1
+All assets rise 10%,BONDS,0.1
+All assets rise 10%,GOLD,0.1
+Largest position: adverse 25% move,EQUITY_US,-0.25
+Largest position: adverse 25% move,EQUITY_UK,0.0
+Largest position: adverse 25% move,BONDS,0.0
+Largest position: adverse 25% move,GOLD,0.0
+Hypothetical equity sell-off,EQUITY_US,-0.2
+Hypothetical equity sell-off,EQUITY_UK,-0.22
+Hypothetical equity sell-off,BONDS,0.04
+Hypothetical equity sell-off,GOLD,0.08
