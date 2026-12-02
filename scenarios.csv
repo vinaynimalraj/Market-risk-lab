@@ -1,5 +1,0 @@
-scenario,loss,loss_amount,horizon
-All assets fall 10%,0.09000000000000002,90000.00000000003,Instantaneous hypothetical shock
-All assets rise 10%,-0.09000000000000002,-90000.00000000003,Instantaneous hypothetical shock
-Largest position: adverse 25% move,0.1375,137500.0,Instantaneous hypothetical shock
-Hypothetical equity sell-off,0.165,165000.0,Instantaneous hypothetical shock
